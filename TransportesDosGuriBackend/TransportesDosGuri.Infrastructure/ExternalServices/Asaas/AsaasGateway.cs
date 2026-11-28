@@ -20,9 +20,6 @@ namespace TransportesDosGuri.Infrastructure.ExternalServices.Asaas
             _integrationRepo = integrationRepo;
         }
 
-        // ============================================================
-        // Monta o HttpRequestMessage com os headers obrigatórios
-        // ============================================================
         private async Task<HttpRequestMessage> BuildRequestAsync(
             HttpMethod method,
             string relativeUrl,
@@ -44,11 +41,9 @@ namespace TransportesDosGuri.Infrastructure.ExternalServices.Asaas
 
             var request = new HttpRequestMessage(method, url);
 
-            // Autenticação
             request.Headers.Add("access_token", apiKey);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
-            // Obrigatório pelo Asaas
             if (!request.Headers.Contains("User-Agent"))
                 request.Headers.UserAgent.ParseAdd("TransportesDosGuri/1.0");
 
@@ -58,9 +53,6 @@ namespace TransportesDosGuri.Infrastructure.ExternalServices.Asaas
             return request;
         }
 
-        // ============================================================
-        // Lê a resposta e joga o corpo do erro na exceção
-        // ============================================================
         private static async Task<string> ReadSuccessOrThrowAsync(HttpResponseMessage response)
         {
             var content = await response.Content.ReadAsStringAsync();
@@ -75,9 +67,6 @@ namespace TransportesDosGuri.Infrastructure.ExternalServices.Asaas
             return content;
         }
 
-        // ============================================================
-        // POST /v3/customers
-        // ============================================================
         public async Task<string> CreateCustomerAsync(
             string name,
             string email,
@@ -92,7 +81,6 @@ namespace TransportesDosGuri.Infrastructure.ExternalServices.Asaas
             var response = await _http.SendAsync(request);
             var content = await ReadSuccessOrThrowAsync(response);
 
-            // 🔍 Log temporário — remova depois
             Console.WriteLine("=== ASAAS CUSTOMER RESPONSE ===");
             Console.WriteLine(content);
             Console.WriteLine("===============================");
@@ -106,9 +94,6 @@ namespace TransportesDosGuri.Infrastructure.ExternalServices.Asaas
             return json.Id;
         }
 
-        // ============================================================
-        // POST /v3/payments
-        // ============================================================
         public async Task<(string paymentId, string? invoiceUrl)> CreatePaymentAsync(
             string customerId,
             decimal value,
@@ -136,7 +121,6 @@ namespace TransportesDosGuri.Infrastructure.ExternalServices.Asaas
             var response = await _http.SendAsync(request);
             var content = await ReadSuccessOrThrowAsync(response);
 
-            // 🔍 Log temporário — remova depois
             Console.WriteLine("=== ASAAS PAYMENT RESPONSE ===");
             Console.WriteLine(content);
             Console.WriteLine("==============================");
@@ -150,9 +134,6 @@ namespace TransportesDosGuri.Infrastructure.ExternalServices.Asaas
             return (json.Id, json.InvoiceUrl);
         }
 
-        // ============================================================
-        // DTOs internos do Asaas (camelCase mapeado explicitamente)
-        // ============================================================
         private class AsaasCustomerResponse
         {
             [JsonPropertyName("id")]

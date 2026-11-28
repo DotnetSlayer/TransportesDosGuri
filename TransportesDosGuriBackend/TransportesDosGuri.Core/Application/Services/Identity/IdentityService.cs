@@ -49,31 +49,37 @@ namespace TransportesDosGuri.Core.Application.Services.Identity
 
         public async Task<(bool Success, AuthenticationResponseDTO? Response, IEnumerable<string> Errors)> GenerateNewAccessTokenAsync(TokenModelDTO tokenModel)
         {
-            if (tokenModel == null)
+            if (tokenModel == null || string.IsNullOrEmpty(tokenModel.Token) || string.IsNullOrEmpty(tokenModel.RefreshToken))
             {
-                return (false, null, new[] { "Requisição Inválida!" });
+                return (false, null, new[] { "TokenModel ou tokens nulos." });
             }
 
-            string? jwtToken = tokenModel.Token;
-            ClaimsPrincipal? principal = _jwtService.GetPrincipalFromJwtToken(jwtToken);
-
+            ClaimsPrincipal? principal = _jwtService.GetPrincipalFromJwtToken(tokenModel.Token);
             if (principal == null)
             {
-                return (false, null, new[] { "Requisição Inválida!" });
+                return (false, null, new[] { "Não foi possível extrair o Principal do JWT." });
             }
 
             string? email = principal.FindFirstValue(ClaimTypes.Email);
-
             if (string.IsNullOrEmpty(email))
             {
-                return (false, null, new[] { "Requisição Inválida!" });
+                return (false, null, new[] { "Email não encontrado nas claims do JWT." });
             }
 
             ApplicationUser? user = await _userManager.FindByEmailAsync(email);
-
-            if (user == null || user.RefreshToken != tokenModel.RefreshToken || user.RefreshTokenExpirationDateTime <= DateTime.UtcNow)
+            if (user == null)
             {
-                return (false, null, new[] { "Requisição Inválida!" });
+                return (false, null, new[] { "Usuário não encontrado no banco de dados." });
+            }
+
+            if (user.RefreshTokenExpirationDateTime <= DateTime.UtcNow)
+            {
+                return (false, null, new[] { $"Refresh Token expirado. Expirava em: {user.RefreshTokenExpirationDateTime}, Agora (UTC): {DateTime.UtcNow}" });
+            }
+
+            if (user.RefreshToken != tokenModel.RefreshToken)
+            {
+                return (false, null, new[] { "O Refresh Token enviado não confere com o salvo no banco (Possível uso duplicado ou desync)." });
             }
 
             AuthenticationResponseDTO authenticationResponse = await _jwtService.CreateJwtToken(user);
@@ -124,6 +130,7 @@ namespace TransportesDosGuri.Core.Application.Services.Identity
             var authenticationResponse = await _jwtService.CreateJwtToken(user);
 
             user.RefreshToken = authenticationResponse.RefreshToken;
+
             user.RefreshTokenExpirationDateTime = authenticationResponse.RefreshTokenExpirationDateTime;
 
             await _userManager.UpdateAsync(user);

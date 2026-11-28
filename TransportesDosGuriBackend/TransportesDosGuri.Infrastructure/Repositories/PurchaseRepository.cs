@@ -585,9 +585,6 @@ namespace TransportesDosGuri.Infrastructure.Repositories
             return purchase;
         }
 
-        // ============================================================
-        // NOVO — Corrigido: tabela é "Purchase" (singular), não "Purchases"
-        // ============================================================
         public async Task UpdateAsaasPaymentIdAsync(long purchaseId, string asaasPaymentId, string? invoiceUrl)
         {
             const string sql = """

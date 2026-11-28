@@ -41,17 +41,18 @@ namespace TransportesDosGuri.Core.Application.Services.Jwt
                 new Claim(ClaimTypes.Name, user.FullName ?? string.Empty)
             };
 
-
             var userRoles = await _userManager.GetRolesAsync(user);
             foreach (var role in userRoles)
             {
                 claims.Add(new Claim(ClaimTypes.Role, role));
             }
 
-            SymmetricSecurityKey securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
+            SymmetricSecurityKey securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));
+
             SigningCredentials signingCredentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-            JwtSecurityToken tokenGenerator = new JwtSecurityToken(
+            JwtSecurityToken tokenGenerator = new JwtSecurityToken
+            (
                _configuration["Jwt:Issuer"],
                _configuration["Jwt:Audience"],
                claims,
@@ -60,6 +61,7 @@ namespace TransportesDosGuri.Core.Application.Services.Jwt
             );
 
             JwtSecurityTokenHandler tokenHandler = new JwtSecurityTokenHandler();
+
             string token = tokenHandler.WriteToken(tokenGenerator);
 
             return new AuthenticationResponseDTO()
@@ -75,21 +77,21 @@ namespace TransportesDosGuri.Core.Application.Services.Jwt
 
         public ClaimsPrincipal? GetPrincipalFromJwtToken(string? token)
         {
-            var tokenValidationParameters = new TokenValidationParameters()
+            var tokenValidatinoParameters = new TokenValidationParameters()
             {
                 ValidateAudience = true,
                 ValidAudience = _configuration["Jwt:Audience"],
                 ValidateIssuer = true,
                 ValidIssuer = _configuration["Jwt:Issuer"],
                 ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!)),
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"])),
                 ValidateLifetime = false,
                 RoleClaimType = ClaimTypes.Role
             };
 
             JwtSecurityTokenHandler jwtSecurityTokenHandler = new JwtSecurityTokenHandler();
 
-            ClaimsPrincipal principal = jwtSecurityTokenHandler.ValidateToken(token, tokenValidationParameters, out SecurityToken securityToken);
+            ClaimsPrincipal principal = jwtSecurityTokenHandler.ValidateToken(token, tokenValidatinoParameters, out SecurityToken securityToken);
 
             if (securityToken is not JwtSecurityToken jwtSecurityToken || !jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase))
             {
@@ -107,5 +109,7 @@ namespace TransportesDosGuri.Core.Application.Services.Jwt
 
             return Convert.ToBase64String(bytes);
         }
+
+
     }
 }

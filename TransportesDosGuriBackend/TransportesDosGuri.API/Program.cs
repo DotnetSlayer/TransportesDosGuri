@@ -11,21 +11,17 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Data;
 using System.Text;
-
 using TransportesDosGuri.Core.Application.ServiceContracts;
 using TransportesDosGuri.Core.Application.ServiceContracts.Asaas;
 using TransportesDosGuri.Core.Application.ServiceContracts.Identity;
 using TransportesDosGuri.Core.Application.ServiceContracts.Jwt;
 using TransportesDosGuri.Core.Application.ServiceContracts.QuestPDF;
-
 using TransportesDosGuri.Core.Application.Services;
 using TransportesDosGuri.Core.Application.Services.Identity;
 using TransportesDosGuri.Core.Application.Services.Jwt;
-
 using TransportesDosGuri.Core.Domain.Entities.Identity;
 using TransportesDosGuri.Core.Domain.RepositoryContracts;
 using TransportesDosGuri.Core.Domain.RepositoryContracts.Misc;
-
 using TransportesDosGuri.Infrastructure.Data;
 using TransportesDosGuri.Infrastructure.ExternalServices.Asaas;
 using TransportesDosGuri.Infrastructure.IdentityContext;
@@ -116,148 +112,56 @@ Dapper.SqlMapper.AddTypeHandler(
 
 builder.Services.AddHttpClient();
 
-builder.Services.AddScoped<
-    IAircraftService,
-    AircraftService
->();
+builder.Services.AddScoped<IAircraftService, AircraftService>();
+builder.Services.AddScoped<IAircraftRepository, AircraftRepository>();
 
-builder.Services.AddScoped<
-    IAircraftRepository,
-    AircraftRepository
->();
+builder.Services.AddScoped<IAirportService, AirportService>();
+builder.Services.AddScoped<IAirportRepository, AirportRepository>();
 
-builder.Services.AddScoped<
-    IAirportService,
-    AirportService
->();
+builder.Services.AddScoped<IAsaasIntegrationService, AsaasIntegrationService>();
+builder.Services.AddScoped<IAsaasIntegrationRepository, AsaasIntegrationRepository>();
 
-builder.Services.AddScoped<
-    IAirportRepository,
-    AirportRepository
->();
+builder.Services.AddScoped<IFlightSeatService, FlightSeatService>();
+builder.Services.AddScoped<IFlightSeatRepository, FlightSeatRepository>();
 
-builder.Services.AddScoped<
-    IAsaasIntegrationService,
-    AsaasIntegrationService
->();
+builder.Services.AddScoped<IFlightService, FlightService>();
+builder.Services.AddScoped<IFlightRepository, FlightRepository>();
 
-builder.Services.AddScoped<
-    IAsaasIntegrationRepository,
-    AsaasIntegrationRepository
->();
+builder.Services.AddScoped<IPurchaseService, PurchaseService>();
+builder.Services.AddScoped<IPurchaseRepository, PurchaseRepository>();
 
-builder.Services.AddScoped<
-    IFlightSeatService,
-    FlightSeatService
->();
+builder.Services.AddScoped<IReservationService, ReservationService>();
+builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
 
-builder.Services.AddScoped<
-    IFlightSeatRepository,
-    FlightSeatRepository
->();
+builder.Services.AddScoped<IScheduleService, ScheduleService>();
+builder.Services.AddScoped<IScheduleRepository, ScheduleRepository>();
 
-builder.Services.AddScoped<
-    IFlightService,
-    FlightService
->();
+builder.Services.AddScoped<ISeatService, SeatService>();
+builder.Services.AddScoped<ISeatRepository, SeatRepository>();
 
-builder.Services.AddScoped<
-    IFlightRepository,
-    FlightRepository
->();
+builder.Services.AddScoped<ITripService, TripService>();
+builder.Services.AddScoped<ITripRepository, TripRepository>();
 
-builder.Services.AddScoped<
-    IPurchaseService,
-    PurchaseService
->();
+builder.Services.AddScoped<IUserRequestService, UserRequestService>();
+builder.Services.AddScoped<IUserRequestRepository, UserRequestRepository>();
 
-builder.Services.AddScoped<
-    IPurchaseRepository,
-    PurchaseRepository
->();
-
-builder.Services.AddScoped<
-    IReservationService,
-    ReservationService
->();
-
-builder.Services.AddScoped<
-    IReservationRepository,
-    ReservationRepository
->();
-
-builder.Services.AddScoped<
-    IScheduleService,
-    ScheduleService
->();
-
-builder.Services.AddScoped<
-    IScheduleRepository,
-    ScheduleRepository
->();
-
-builder.Services.AddScoped<
-    ISeatService,
-    SeatService
->();
-
-builder.Services.AddScoped<
-    ISeatRepository,
-    SeatRepository
->();
-
-builder.Services.AddScoped<
-    ITripService,
-    TripService
->();
-
-builder.Services.AddScoped<
-    ITripRepository,
-    TripRepository
->();
-
-builder.Services.AddScoped<
-    IUserRequestService,
-    UserRequestService
->();
-
-builder.Services.AddScoped<
-    IUserRequestRepository,
-    UserRequestRepository
->();
-
-builder.Services.AddScoped<
-    IAsaasCheckoutService, AsaasCheckoutService
->();
+builder.Services.AddScoped<IAsaasCheckoutService, AsaasCheckoutService>();
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 // IDENTITY / JWT / PDF
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
-builder.Services.AddScoped<
-    IIdentityService,
-    IdentityService
->();
+builder.Services.AddScoped<IIdentityService, IdentityService>();
 
-builder.Services.AddScoped<
-    IDbConnectionFactory,
-    DbConnectionFactory
->();
+builder.Services.AddScoped<IDbConnectionFactory, DbConnectionFactory>();
 
-builder.Services.AddScoped<
-    IUserRepository,
-    UserRepository
->();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 
-builder.Services.AddTransient<
-    IJwtService,
-    JwtService
->();
+builder.Services.AddTransient<IJwtService, JwtService>();
 
-builder.Services.AddScoped<
-    IReceiptPdfGenerator,
-    ReceiptPdfGenerator
->();
+builder.Services.AddScoped<IReceiptPdfGenerator, ReceiptPdfGenerator>();
+
+builder.Services.AddProblemDetails();
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 // ASAAS
@@ -432,6 +336,8 @@ builder.Services
 
             options.DefaultChallengeScheme =
                 JwtBearerDefaults.AuthenticationScheme;
+
+            options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
         }
     )
     .AddJwtBearer(
@@ -440,18 +346,14 @@ builder.Services
             options.TokenValidationParameters =
                 new TokenValidationParameters
                 {
-                    // Audience
                     ValidateAudience = true,
                     ValidAudience = jwtAudience,
 
-                    // Issuer
                     ValidateIssuer = true,
                     ValidIssuer = jwtIssuer,
 
-                    // Expiração
                     ValidateLifetime = true,
 
-                    // Assinatura
                     ValidateIssuerSigningKey = true,
 
                     IssuerSigningKey =
@@ -461,14 +363,12 @@ builder.Services
                             )
                         ),
 
-                    // Claims
                     RoleClaimType =
                         System.Security.Claims.ClaimTypes.Role,
 
                     NameClaimType =
                         System.Security.Claims.ClaimTypes.Name,
 
-                    // Evita tolerância de tempo entre servidores
                     ClockSkew = TimeSpan.Zero
                 };
         }
@@ -497,6 +397,22 @@ builder.Services.AddAuthorization(
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+
+    context.Response.Headers["X-XSS-Protection"] = "1; mode=block";
+
+    context.Response.Headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none';";
+
+    await next();
+});
+
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 // DEVELOPMENT
 ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -512,7 +428,7 @@ if (app.Environment.IsDevelopment())
         {
             options.SwaggerEndpoint(
                 "/swagger/v1/swagger.json",
-                "Transportes dos Guri API v1"
+                "Transportes dos Guri WEB API v1"
             );
         }
     );

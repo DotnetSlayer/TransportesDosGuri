@@ -160,7 +160,6 @@ namespace TransportesDosGuri.Core.Application.Services
             if (receiptData == null)
                 return null;
 
-            // O Core chama a interface, não a implementação concreta
             return _receiptPdfGenerator.Generate(receiptData);
         }
 
