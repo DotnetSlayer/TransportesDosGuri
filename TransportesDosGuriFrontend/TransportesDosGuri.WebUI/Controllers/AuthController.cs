@@ -18,23 +18,39 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login([FromForm] LoginDTO loginDto)
     {
+        if (!ModelState.IsValid)
+        {
+            return Redirect("/login?error=InvalidInput");
+        }
+
         var success = await _authService.LoginAsync(loginDto);
+
         if (!success)
-            return Redirect("/login?error=InvalidCredentials");
+        {
+            return Redirect("/login?error=UnauthorizedOrInvalid");
+        }
 
         return Redirect("/trips");
     }
 
-    [HttpGet("logout")]
     [HttpPost("logout")]
+    [ValidateAntiForgeryToken]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Logout()
     {
-        await _authService.LogoutAsync();
+        try
+        {
+            await _authService.LogoutAsync();
+        }
+        catch
+        {
+        }
 
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
 
-        return Redirect("/");
+        return Redirect("/login");
     }
 }
