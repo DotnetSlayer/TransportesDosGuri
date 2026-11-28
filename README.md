@@ -2,7 +2,7 @@
 
 O **Transportes dos Guri** é uma plataforma desenvolvida para a **gestão e venda de passagens e reservas de viagens aéreas e terrestres**, oferecendo um fluxo completo de agendamento integrado com pagamentos via **Pix e Boleto**, utilizando o gateway de pagamentos Sandbox do **Asaas**.
 
-Este repositório contém a implementação completa do **MVP (*Minimum Viable Product*)**, desenvolvido como atividade prática final do componente curricular de **Programação IV** do curso de **Ciência da Computação da UNOESC**.
+Este repositório contém a implementação completa do **MVP (*Minimum Viable Product*)**, desenvolvido como atividade prática final do componente curricular de **Aplicações Distribuídas** do curso de **Ciência da Computação da UNOESC**.
 
 ---
 
@@ -19,9 +19,6 @@ Este repositório contém a implementação completa do **MVP (*Minimum Viable P
 
   > O Swagger está desabilitado no ambiente de produção.
 
-* 🎬 **Vídeo de Apresentação — YouTube:**
-  *https://www.youtube.com/watch?v=2pZz1sxG_pw*
-
 ---
 
 # 👨‍🎓 Informações Acadêmicas
@@ -31,8 +28,8 @@ Este repositório contém a implementação completa do **MVP (*Minimum Viable P
 | **Grupo**           | Thiago Wurster Balbinot, Thiago Thomasi, Mateus Ferreira da Silva e Rhyan Mezaroba |
 | **Instituição**     | Universidade do Oeste de Santa Catarina — UNOESC                                   |
 | **Curso**           | Ciência da Computação                                                              |
-| **Disciplina**      | Programação IV                                                                     |
-| **Professor**       | Roberson Junior Fernandes Alves                                                    |
+| **Disciplina**      | Aplicações Distribuídas                                                            |
+| **Professor**       | Herculano de Biasi                                                                 |
 | **Semestre Letivo** | 2026/02                                                                            |
 
 ---
@@ -90,6 +87,10 @@ O projeto utiliza duas tecnologias para diferentes necessidades de persistência
 
 * ASP.NET Core Identity;
 * JWT (*JSON Web Tokens*);
+* Refresh Tokens que duram 20 minutos e se renovam automaticamente;
+* Anti-Forgery token;
+* CORS;
+* Inatividade maior que 20 minutos desconectam usuário automaticamente;
 * Autenticação baseada em tokens;
 * Controle de roles e permissões;
 * Roles disponíveis:
@@ -275,7 +276,7 @@ Configure a string de conexão:
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost;Database=TransportesDosGuriDb;Trusted_Connection=True;TrustServerCertificate=True;"
+    "DefaultConnection": "Server=localhost;Database=TransportesDosGuriDB;Trusted_Connection=True;TrustServerCertificate=True;"
   }
 }
 ```
@@ -563,14 +564,14 @@ O projeto foi desenvolvido por:
 **Universidade do Oeste de Santa Catarina — UNOESC**
 
 **Curso:** Ciência da Computação
-**Disciplina:** Programação IV
-**Professor:** Roberson Junior Fernandes Alves
+**Disciplina:** Aplicações Distribuídas
+**Professor:** Herculano de Biasi
 **Semestre:** 2026/02
 
 ---
 
 # 📄 Licença
 
-Este projeto foi desenvolvido **estritamente para fins acadêmicos**, como parte das atividades da disciplina de **Programação IV** da **Universidade do Oeste de Santa Catarina (UNOESC)**.
+Este projeto foi desenvolvido **estritamente para fins acadêmicos**, como parte das atividades da disciplina de **Aplicações Distribuídas** da **Universidade do Oeste de Santa Catarina (UNOESC)**.
 
 O projeto não possui finalidade comercial e foi desenvolvido exclusivamente para fins educacionais e de demonstração das tecnologias e conceitos apresentados ao longo da disciplina.
