@@ -5,9 +5,11 @@
         public long Id { get; set; }
 
         public long AircraftId { get; set; }
+
         public string? AircraftModel { get; set; }
 
         public long OriginAirportId { get; set; }
+
         public string? OriginAirportName { get; set; }
 
         public long DestinyAirportId { get; set; }

@@ -1,5 +1,5 @@
 ﻿@page "/adminSchedules"
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Admin")]
 @rendermode InteractiveServer
 
 @inject IScheduleService ScheduleService

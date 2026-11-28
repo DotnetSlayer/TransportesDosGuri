@@ -1,6 +1,6 @@
 ﻿@page "/adminPurchases"
 @rendermode InteractiveServer
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Admin")]
 
 @inject IPurchaseService PurchaseService
 @inject IUserService UserService

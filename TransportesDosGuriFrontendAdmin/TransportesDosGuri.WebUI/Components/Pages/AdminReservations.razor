@@ -1,6 +1,6 @@
 ﻿@page "/adminReservations"
 @rendermode InteractiveServer
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Admin")]
 
 @inject IReservationService ReservationService
 @inject IUserService UserService

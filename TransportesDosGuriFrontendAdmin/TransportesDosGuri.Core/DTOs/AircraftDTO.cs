@@ -3,7 +3,9 @@
     public class AircraftDTO
     {
         public long Id { get; set; }
+
         public AircraftType Type { get; set; } = AircraftType.Indeterminado;
+
         public string? Model { get; set; }
     }
 

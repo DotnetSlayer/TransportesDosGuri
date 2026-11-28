@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
 using System.IdentityModel.Tokens.Jwt;
@@ -11,10 +12,15 @@ using TransportesDosGuri.WebUI.Components;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+    .AddInteractiveServerComponents(options =>
+    {
+        options.DetailedErrors = true;
+    });
 
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddControllers();
+builder.Services.AddControllersWithViews();
+
+builder.Services.AddHealthChecks();
 
 builder.Services.AddResponseCompression(options =>
 {
@@ -39,18 +45,26 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.HttpOnly = true;
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         options.Cookie.SameSite = SameSiteMode.Strict;
-        options.LoginPath = "/error";
+        options.LoginPath = "/login";
         options.AccessDeniedPath = "/error";
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(25);
+        options.SlidingExpiration = true;
     });
 
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 builder.Services.AddScoped<ITokenStorageService, TokenStorageService>();
 builder.Services.AddTransient<JwtAuthorizationHandler>();
+builder.Services.AddMemoryCache();
 
 var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? "url_webapi_producao";
 
-builder.Services.AddHttpClient<IAuthService, AuthService>(c => c.BaseAddress = new Uri(apiBaseUrl));
+builder.Services.AddHttpClient<IAuthService, AuthService>(c =>
+{
+    c.BaseAddress = new Uri(apiBaseUrl);
+    c.Timeout = TimeSpan.FromSeconds(30);
+});
 
 builder.Services.AddHttpClient<IAircraftService, AircraftService>(c => c.BaseAddress = new Uri(apiBaseUrl)).AddHttpMessageHandler<JwtAuthorizationHandler>();
 builder.Services.AddHttpClient<IAirportService, AirportService>(c => c.BaseAddress = new Uri(apiBaseUrl)).AddHttpMessageHandler<JwtAuthorizationHandler>();
@@ -81,6 +95,21 @@ app.UseHttpsRedirection();
 
 app.UseResponseCompression();
 
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "SAMEORIGIN";
+    context.Response.Headers["X-XSS-Protection"] = "1; mode=block";
+    context.Response.Headers["Content-Security-Policy"] =
+        "default-src 'self'; " +
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
+        "style-src 'self' 'unsafe-inline'; " +
+        "img-src 'self' data: https:; " +
+        "connect-src 'self' ws: wss: https:;";
+
+    await next();
+});
+
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = ctx =>
@@ -97,6 +126,19 @@ app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapControllers();
+
+///////////////////////////////////////////////////////////////////////////////////////////////////
+// Rota para efetuar idle logout e eliminar cookie do navegador
+///////////////////////////////////////////////////////////////////////////////////////////////////
+
+app.MapGet("/auth/signout", async (HttpContext context) =>
+{
+    await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    return Results.Redirect("/login?reason=inactive");
+}).AllowAnonymous();
+
+app.MapHealthChecks("/health");
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

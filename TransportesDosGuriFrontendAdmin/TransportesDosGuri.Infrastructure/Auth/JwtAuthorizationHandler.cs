@@ -10,6 +10,7 @@ namespace TransportesDosGuri.Infrastructure.Auth
     {
         private readonly ITokenStorageService _tokenStorage;
         private readonly IServiceProvider _serviceProvider;
+        private readonly SemaphoreSlim _semaphore = new(1, 1);
 
         public JwtAuthorizationHandler(ITokenStorageService tokenStorage, IServiceProvider serviceProvider)
         {
@@ -21,9 +22,7 @@ namespace TransportesDosGuri.Infrastructure.Auth
         {
             var path = request.RequestUri?.AbsolutePath ?? string.Empty;
 
-            if (path.Contains("/Account/Login", StringComparison.OrdinalIgnoreCase) ||
-                path.Contains("/Account/Register", StringComparison.OrdinalIgnoreCase) ||
-                path.Contains("/Account/generate-new-jwt-token", StringComparison.OrdinalIgnoreCase))
+            if (IsPublicAuthEndpoint(path))
             {
                 return await base.SendAsync(request, cancellationToken);
             }
@@ -39,17 +38,43 @@ namespace TransportesDosGuri.Infrastructure.Auth
 
             if (response.StatusCode == HttpStatusCode.Unauthorized)
             {
-                var authService = _serviceProvider.GetRequiredService<IAuthService>();
-                var newToken = await authService.RefreshTokenAsync();
-
-                if (!string.IsNullOrEmpty(newToken))
+                await _semaphore.WaitAsync(cancellationToken);
+                try
                 {
-                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", newToken);
-                    response = await base.SendAsync(request, cancellationToken);
+                    var (latestToken, _) = await _tokenStorage.GetTokensAsync();
+
+                    if (!string.IsNullOrEmpty(latestToken) && latestToken != accessToken)
+                    {
+                        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", latestToken);
+                        return await base.SendAsync(request, cancellationToken);
+                    }
+
+                    using var scope = _serviceProvider.CreateScope();
+                    var authService = scope.ServiceProvider.GetRequiredService<IAuthService>();
+                    var newToken = await authService.RefreshTokenAsync();
+
+                    if (!string.IsNullOrEmpty(newToken))
+                    {
+                        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", newToken);
+
+                        response = await base.SendAsync(request, cancellationToken);
+                    }
+                }
+                finally
+                {
+                    _semaphore.Release();
                 }
             }
 
             return response;
+        }
+
+        private static bool IsPublicAuthEndpoint(string path)
+        {
+            return path.Contains("/Account/Login", StringComparison.OrdinalIgnoreCase) ||
+                   path.Contains("/Account/Register", StringComparison.OrdinalIgnoreCase) ||
+                   path.Contains("/Account/generate-new-jwt-token", StringComparison.OrdinalIgnoreCase) ||
+                   path.Contains("/Account/refresh-token", StringComparison.OrdinalIgnoreCase);
         }
     }
 }

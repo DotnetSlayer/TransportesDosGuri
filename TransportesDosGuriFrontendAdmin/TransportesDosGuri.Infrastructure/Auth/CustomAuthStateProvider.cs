@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components.Authorization;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text.Json;
 using TransportesDosGuri.Core.Common;
@@ -8,6 +9,7 @@ namespace TransportesDosGuri.Infrastructure.Auth
     public class CustomAuthStateProvider : AuthenticationStateProvider
     {
         private readonly ITokenStorageService _tokenStorage;
+        private readonly JwtSecurityTokenHandler _jwtTokenHandler = new();
         private readonly ClaimsPrincipal _anonymous = new(new ClaimsIdentity());
 
         public CustomAuthStateProvider(ITokenStorageService tokenStorage)
@@ -21,8 +23,10 @@ namespace TransportesDosGuri.Infrastructure.Auth
             {
                 var (accessToken, _) = await _tokenStorage.GetTokensAsync();
 
-                if (string.IsNullOrWhiteSpace(accessToken))
+                if (string.IsNullOrWhiteSpace(accessToken) || IsTokenExpired(accessToken))
+                {
                     return new AuthenticationState(_anonymous);
+                }
 
                 var claims = ParseClaimsFromJwt(accessToken);
                 var identity = new ClaimsIdentity(claims, "jwt", ClaimTypes.Name, ClaimTypes.Role);
@@ -38,7 +42,15 @@ namespace TransportesDosGuri.Infrastructure.Auth
         {
             var claims = ParseClaimsFromJwt(token);
             var identity = new ClaimsIdentity(claims, "jwt", ClaimTypes.Name, ClaimTypes.Role);
-            NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(new ClaimsPrincipal(identity))));
+            var user = new ClaimsPrincipal(identity);
+
+            NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(user)));
+        }
+
+        public async Task MarkUserAsAuthenticatedAsync(string token, string refreshToken)
+        {
+            await _tokenStorage.SetTokensAsync(token, refreshToken);
+            MarkUserAsAuthenticated(token);
         }
 
         public void MarkUserAsLoggedOut()
@@ -46,63 +58,29 @@ namespace TransportesDosGuri.Infrastructure.Auth
             NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(_anonymous)));
         }
 
-        public static IEnumerable<Claim> ParseClaimsFromJwt(string jwt)
+        public async Task MarkUserAsLoggedOutAsync()
         {
-            var claims = new List<Claim>();
-            var parts = jwt.Split('.');
-            if (parts.Length < 2) return claims;
-
-            var payload = parts[1];
-            var jsonBytes = ParseBase64WithoutPadding(payload);
-            var keyValuePairs = JsonSerializer.Deserialize<Dictionary<string, object>>(jsonBytes);
-
-            if (keyValuePairs == null) return claims;
-
-            foreach (var kvp in keyValuePairs)
-            {
-                var key = kvp.Key;
-                if (kvp.Value is JsonElement element)
-                {
-                    if (key == "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name" || key == "unique_name" || key == "sub")
-                    {
-                        claims.Add(new Claim(ClaimTypes.Name, element.ToString()));
-                    }
-                    else if (key == "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress" || key == "email")
-                    {
-                        claims.Add(new Claim(ClaimTypes.Email, element.ToString()));
-                    }
-                    else if (key == "http://schemas.microsoft.com/ws/2008/06/identity/claims/role" || key == "role")
-                    {
-                        if (element.ValueKind == JsonValueKind.Array)
-                        {
-                            foreach (var item in element.EnumerateArray())
-                            {
-                                claims.Add(new Claim(ClaimTypes.Role, item.ToString()));
-                            }
-                        }
-                        else
-                        {
-                            claims.Add(new Claim(ClaimTypes.Role, element.ToString()));
-                        }
-                    }
-                    else
-                    {
-                        claims.Add(new Claim(key, element.ToString()));
-                    }
-                }
-            }
-
-            return claims;
+            await _tokenStorage.ClearTokensAsync();
+            MarkUserAsLoggedOut();
         }
 
-        private static byte[] ParseBase64WithoutPadding(string base64)
+        private bool IsTokenExpired(string token)
         {
-            switch (base64.Length % 4)
-            {
-                case 2: base64 += "=="; break;
-                case 3: base64 += "="; break;
-            }
-            return Convert.FromBase64String(base64);
+            if (!_jwtTokenHandler.CanReadToken(token))
+                return true;
+
+            var jwtToken = _jwtTokenHandler.ReadJwtToken(token);
+            return jwtToken.ValidTo.ToUniversalTime() <= DateTime.UtcNow.AddSeconds(30);
+        }
+
+        public static IEnumerable<Claim> ParseClaimsFromJwt(string jwt)
+        {
+            var handler = new JwtSecurityTokenHandler();
+            if (!handler.CanReadToken(jwt))
+                return Enumerable.Empty<Claim>();
+
+            var jwtToken = handler.ReadJwtToken(jwt);
+            return jwtToken.Claims;
         }
     }
 }

@@ -1,6 +1,6 @@
 ﻿@page "/adminFlightSeats"
 @rendermode InteractiveServer
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Admin")]
 
 @inject IFlightSeatService FlightSeatService
 @inject IAircraftService AircraftService

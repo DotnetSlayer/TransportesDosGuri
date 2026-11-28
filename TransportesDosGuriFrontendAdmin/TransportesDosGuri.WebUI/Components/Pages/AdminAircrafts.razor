@@ -1,6 +1,6 @@
 ﻿@page "/adminAircrafts"
 @rendermode InteractiveServer
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Admin")]
 
 @using Microsoft.AspNetCore.Authorization
 @using System.Net

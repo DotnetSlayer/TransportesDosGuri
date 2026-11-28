@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using System.Net.Http.Json;
 using System.Security.Claims;
 using TransportesDosGuri.Core.Common;
@@ -17,6 +18,8 @@ namespace TransportesDosGuri.Infrastructure.Services
         private readonly ITokenStorageService _tokenStorage;
         private readonly AuthenticationStateProvider _authStateProvider;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly ILogger<AuthService> _logger;
+        private static readonly SemaphoreSlim _refreshLock = new(1, 1);
 
         public AuthService(
             HttpClient httpClient,
@@ -50,12 +53,13 @@ namespace TransportesDosGuri.Infrastructure.Services
                 if (string.IsNullOrEmpty(jwtToken) || string.IsNullOrEmpty(refreshToken))
                     return false;
 
+                var claims = CustomAuthStateProvider.ParseClaimsFromJwt(jwtToken);
+
                 await _tokenStorage.SetTokensAsync(jwtToken, refreshToken);
 
                 var context = _httpContextAccessor.HttpContext;
                 if (context != null)
                 {
-                    var claims = CustomAuthStateProvider.ParseClaimsFromJwt(jwtToken);
                     var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
                     var authProperties = new AuthenticationProperties();
@@ -74,19 +78,34 @@ namespace TransportesDosGuri.Infrastructure.Services
                 ((CustomAuthStateProvider)_authStateProvider).MarkUserAsAuthenticated(jwtToken);
                 return true;
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Erro ao realizar LoginAsync");
                 return false;
             }
         }
 
         public async Task<string?> RefreshTokenAsync()
         {
+            var (initialAccess, _) = await _tokenStorage.GetTokensAsync();
+
+            await _refreshLock.WaitAsync();
             try
             {
+                _logger.LogInformation("[Refresh] Iniciando tentativa de renovação de token...");
+
                 var (accessToken, refreshToken) = await _tokenStorage.GetTokensAsync();
                 if (string.IsNullOrEmpty(accessToken) || string.IsNullOrEmpty(refreshToken))
+                {
+                    _logger.LogWarning("[Refresh] AccessToken ou RefreshToken estão vazios no storage.");
                     return null;
+                }
+
+                if (accessToken != initialAccess)
+                {
+                    _logger.LogInformation("[Refresh] Token já foi renovado por outra thread concorrente. Reutilizando.");
+                    return accessToken;
+                }
 
                 var response = await _httpClient.PostAsJsonAsync("/api/v1/Account/generate-new-jwt-token", new RefreshTokenDTO
                 {
@@ -96,29 +115,41 @@ namespace TransportesDosGuri.Infrastructure.Services
 
                 if (!response.IsSuccessStatusCode)
                 {
+                    var errorBody = await response.Content.ReadAsStringAsync();
+                    _logger.LogError("[Refresh] O backend recusou o refresh. Status: {StatusCode}. Resposta: {ErrorBody}",
+                        response.StatusCode, errorBody);
+
                     await LogoutAsync();
                     return null;
                 }
 
-                var result = await response.Content.ReadFromJsonAsync<AuthResponseDTO>();
-                var newJwtToken = result?.TokenData?.JwtToken;
-                var newRefreshToken = result?.TokenData?.RefreshToken;
+                var result = await response.Content.ReadFromJsonAsync<AuthenticationResponseDTO>();
+                var newJwtToken = result?.Token;
+                var newRefreshToken = result?.RefreshToken;
 
                 if (string.IsNullOrEmpty(newJwtToken) || string.IsNullOrEmpty(newRefreshToken))
                 {
+                    _logger.LogError("[Refresh] O backend retornou sucesso (200), mas o JSON veio com Token ou RefreshToken nulos.");
                     await LogoutAsync();
                     return null;
                 }
 
                 await _tokenStorage.SetTokensAsync(newJwtToken, newRefreshToken);
+
                 ((CustomAuthStateProvider)_authStateProvider).MarkUserAsAuthenticated(newJwtToken);
 
+                _logger.LogInformation("[Refresh] Token renovado com sucesso no storage e estado!");
                 return newJwtToken;
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "[Refresh] Exceção crítica capturada durante o RefreshTokenAsync: {Message}", ex.Message);
                 await LogoutAsync();
                 return null;
+            }
+            finally
+            {
+                _refreshLock.Release();
             }
         }
 
@@ -139,14 +170,15 @@ namespace TransportesDosGuri.Infrastructure.Services
                     await _httpClient.PostAsJsonAsync("/api/v1/Account/Logout", dto);
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogWarning(ex, "Erro leve ao notificar Logout no backend.");
             }
             finally
             {
                 await _tokenStorage.ClearTokensAsync();
-
                 ((CustomAuthStateProvider)_authStateProvider).MarkUserAsLoggedOut();
+                _logger.LogInformation("Usuário deslogado com sucesso e tokens limpos.");
             }
         }
     }

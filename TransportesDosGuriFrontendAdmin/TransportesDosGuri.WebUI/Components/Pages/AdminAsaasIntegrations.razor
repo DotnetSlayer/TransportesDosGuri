@@ -1,6 +1,6 @@
 ﻿@page "/adminAsaasIntegrations"
 @rendermode InteractiveServer
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Admin")]
 
 @inject IAsaasIntegrationService AsaasIntegrationService
 @using TransportesDosGuri.Core.DTOs
