@@ -1,18 +1,21 @@
-﻿
-
-IF DB_ID('TransportesDosGuriDB') IS NULL
+﻿IF DB_ID(N'TransportesDosGuriDB') IS NULL
 BEGIN
-    CREATE DATABASE TransportesDosGuriDB;
-END
+    CREATE DATABASE [TransportesDosGuriDB];
+END;
 GO
 
-USE TransportesDosGuriDB;
+USE [TransportesDosGuriDB];
 GO
+
+IF OBJECT_ID(N'dbo.AspNetUsers', N'U') IS NOT NULL
+    THROW 51000, 'TransportesDosGuriDB já contém o schema. Este arquivo é para criação inicial, não para reexecução/migração.', 1;
+GO
+
 
 
 /*
 ===========================================================
-2. ASP.NET IDENTITY - USUÁRIOS
+ASP.NET IDENTITY - USUÁRIOS
 ===========================================================
 */
 
@@ -80,26 +83,10 @@ CREATE TABLE [dbo].[AspNetUsers]
 GO
 
 
-CREATE UNIQUE NONCLUSTERED INDEX [UserNameIndex]
-ON [dbo].[AspNetUsers]
-(
-    [NormalizedUserName] ASC
-)
-WHERE [NormalizedUserName] IS NOT NULL;
-GO
-
-
-CREATE NONCLUSTERED INDEX [EmailIndex]
-ON [dbo].[AspNetUsers]
-(
-    [NormalizedEmail] ASC
-);
-GO
-
 
 /*
 ===========================================================
-3. ASP.NET IDENTITY - ROLES
+ASP.NET IDENTITY - ROLES
 ===========================================================
 */
 
@@ -117,18 +104,10 @@ CREATE TABLE [dbo].[AspNetRoles]
 GO
 
 
-CREATE UNIQUE NONCLUSTERED INDEX [RoleNameIndex]
-ON [dbo].[AspNetRoles]
-(
-    [NormalizedName] ASC
-)
-WHERE [NormalizedName] IS NOT NULL;
-GO
-
 
 /*
 ===========================================================
-4. ASP.NET IDENTITY - USER ROLES
+ASP.NET IDENTITY - USER ROLES
 ===========================================================
 */
 
@@ -157,9 +136,10 @@ CREATE TABLE [dbo].[AspNetUserRoles]
 GO
 
 
+
 /*
 ===========================================================
-5. ASP.NET IDENTITY - USER CLAIMS
+ASP.NET IDENTITY - USER CLAIMS
 ===========================================================
 */
 
@@ -181,17 +161,10 @@ CREATE TABLE [dbo].[AspNetUserClaims]
 GO
 
 
-CREATE NONCLUSTERED INDEX [IX_AspNetUserClaims_UserId]
-ON [dbo].[AspNetUserClaims]
-(
-    [UserId]
-);
-GO
-
 
 /*
 ===========================================================
-6. ASP.NET IDENTITY - ROLE CLAIMS
+ASP.NET IDENTITY - ROLE CLAIMS
 ===========================================================
 */
 
@@ -213,17 +186,10 @@ CREATE TABLE [dbo].[AspNetRoleClaims]
 GO
 
 
-CREATE NONCLUSTERED INDEX [IX_AspNetRoleClaims_RoleId]
-ON [dbo].[AspNetRoleClaims]
-(
-    [RoleId]
-);
-GO
-
 
 /*
 ===========================================================
-7. ASP.NET IDENTITY - EXTERNAL LOGINS
+ASP.NET IDENTITY - EXTERNAL LOGINS
 ===========================================================
 */
 
@@ -249,17 +215,10 @@ CREATE TABLE [dbo].[AspNetUserLogins]
 GO
 
 
-CREATE NONCLUSTERED INDEX [IX_AspNetUserLogins_UserId]
-ON [dbo].[AspNetUserLogins]
-(
-    [UserId]
-);
-GO
-
 
 /*
 ===========================================================
-8. ASP.NET IDENTITY - USER TOKENS
+ASP.NET IDENTITY - USER TOKENS
 ===========================================================
 */
 
@@ -286,9 +245,10 @@ CREATE TABLE [dbo].[AspNetUserTokens]
 GO
 
 
+
 /*
 ===========================================================
-9. AIRCRAFT
+AIRCRAFT
 ===========================================================
 */
 
@@ -304,9 +264,10 @@ CREATE TABLE [dbo].[Aircraft]
 GO
 
 
+
 /*
 ===========================================================
-10. AIRPORT
+AIRPORT
 ===========================================================
 */
 
@@ -324,9 +285,10 @@ CREATE TABLE [dbo].[Airport]
 GO
 
 
+
 /*
 ===========================================================
-11. ASAAS INTEGRATION
+ASAAS INTEGRATION
 ===========================================================
 */
 
@@ -347,9 +309,10 @@ CREATE TABLE [dbo].[AsaasIntegration]
 GO
 
 
+
 /*
 ===========================================================
-12. TRIP
+TRIP
 ===========================================================
 */
 
@@ -377,22 +340,10 @@ CREATE TABLE [dbo].[Trip]
 GO
 
 
-CREATE NONCLUSTERED INDEX [IX_Trip_OriginAirportId]
-ON [dbo].[Trip] ([OriginAirportId]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_Trip_DestinyAirportId]
-ON [dbo].[Trip] ([DestinyAirportId]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_Trip_DepartureTime]
-ON [dbo].[Trip] ([DepartureTime]);
-GO
-
 
 /*
 ===========================================================
-13. FLIGHT
+FLIGHT
 ===========================================================
 */
 
@@ -429,30 +380,10 @@ CREATE TABLE [dbo].[Flight]
 GO
 
 
-CREATE NONCLUSTERED INDEX [IX_Flight_AircraftId]
-ON [dbo].[Flight] ([AircraftId]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_Flight_OriginAirportId]
-ON [dbo].[Flight] ([OriginAirportId]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_Flight_DestinyAirportId]
-ON [dbo].[Flight] ([DestinyAirportId]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_Flight_TripId]
-ON [dbo].[Flight] ([TripId]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_Flight_DepartureTime]
-ON [dbo].[Flight] ([DepartureTime]);
-GO
-
 
 /*
 ===========================================================
-14. SEAT
+SEAT
 ===========================================================
 */
 
@@ -475,14 +406,10 @@ CREATE TABLE [dbo].[Seat]
 GO
 
 
-CREATE NONCLUSTERED INDEX [IX_Seat_AircraftId]
-ON [dbo].[Seat] ([AircraftId]);
-GO
-
 
 /*
 ===========================================================
-15. FLIGHT SEAT
+FLIGHT SEAT
 ===========================================================
 */
 
@@ -514,31 +441,10 @@ CREATE TABLE [dbo].[FlightSeat]
 GO
 
 
-CREATE NONCLUSTERED INDEX [IX_FlightSeat_FlightId]
-ON [dbo].[FlightSeat] ([FlightId]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_FlightSeat_AircraftId]
-ON [dbo].[FlightSeat] ([AircraftId]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_FlightSeat_Status]
-ON [dbo].[FlightSeat] ([Status]);
-GO
-
-CREATE UNIQUE NONCLUSTERED INDEX [UX_FlightSeat_FlightId_SeatNumber]
-ON [dbo].[FlightSeat]
-(
-    [FlightId],
-    [SeatNumber]
-)
-WHERE [SeatNumber] IS NOT NULL;
-GO
-
 
 /*
 ===========================================================
-16. SCHEDULE
+SCHEDULE
 ===========================================================
 */
 
@@ -564,22 +470,10 @@ CREATE TABLE [dbo].[Schedule]
 GO
 
 
-CREATE NONCLUSTERED INDEX [IX_Schedule_FlightId]
-ON [dbo].[Schedule] ([FlightId]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_Schedule_AirportId]
-ON [dbo].[Schedule] ([AirportId]);
-GO
-
 
 /*
 ===========================================================
-17. PURCHASE
-
-- FK para AspNetUsers com ON DELETE CASCADE
-  (apaga compras quando o usuário é excluído).
-- Novos campos: AsaasPaymentId e AsaasInvoiceUrl.
+PURCHASE
 ===========================================================
 */
 
@@ -614,28 +508,6 @@ CREATE TABLE [dbo].[Purchase]
 GO
 
 
-CREATE NONCLUSTERED INDEX [IX_Purchase_ApplicationUserId]
-ON [dbo].[Purchase] ([ApplicationUserId]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_Purchase_TripId]
-ON [dbo].[Purchase] ([TripId]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_Purchase_Status]
-ON [dbo].[Purchase] ([Status]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_Purchase_PurchaseDate]
-ON [dbo].[Purchase] ([PurchaseDate]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_Purchase_AsaasPaymentId]
-ON [dbo].[Purchase] ([AsaasPaymentId]);
-GO
-
-
-
 
 CREATE TABLE [dbo].[Reservation]
 (
@@ -654,17 +526,14 @@ CREATE TABLE [dbo].[Reservation]
     CONSTRAINT [PK_Reservation]
         PRIMARY KEY CLUSTERED ([Id] ASC),
 
-    -- SEM cascade (a cascata chega via Purchase)
     CONSTRAINT [FK_Reservation_AspNetUsers]
         FOREIGN KEY ([ApplicationUserId])
         REFERENCES [dbo].[AspNetUsers] ([Id]),
 
-    -- SEM cascade (assento é dado mestre)
     CONSTRAINT [FK_Reservation_FlightSeat]
         FOREIGN KEY ([FlightSeatId])
         REFERENCES [dbo].[FlightSeat] ([Id]),
 
-    -- COM cascade (apaga reservas quando a Purchase é excluída)
     CONSTRAINT [FK_Reservation_Purchase]
         FOREIGN KEY ([PurchaseId])
         REFERENCES [dbo].[Purchase] ([Id])
@@ -673,34 +542,10 @@ CREATE TABLE [dbo].[Reservation]
 GO
 
 
-CREATE NONCLUSTERED INDEX [IX_Reservation_ApplicationUserId]
-ON [dbo].[Reservation] ([ApplicationUserId]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_Reservation_FlightSeatId]
-ON [dbo].[Reservation] ([FlightSeatId]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_Reservation_PurchaseId]
-ON [dbo].[Reservation] ([PurchaseId]);
-GO
-
-CREATE NONCLUSTERED INDEX [IX_Reservation_Status]
-ON [dbo].[Reservation] ([Status]);
-GO
-
-CREATE UNIQUE NONCLUSTERED INDEX [UX_Reservation_Purchase_FlightSeat]
-ON [dbo].[Reservation]
-(
-    [PurchaseId],
-    [FlightSeatId]
-);
-GO
-
 
 /*
 ===========================================================
-19. USER REQUEST
+USER REQUEST
 ===========================================================
 */
 
@@ -723,16 +568,137 @@ CREATE TABLE [dbo].[UserRequest]
 GO
 
 
-CREATE NONCLUSTERED INDEX [IX_UserRequest_ApplicationUserId]
-ON [dbo].[UserRequest] ([ApplicationUserId]);
+/* ASP.NET IDENTITY: índices convencionais exigidos pelo Identity */
+CREATE UNIQUE NONCLUSTERED INDEX [UserNameIndex]
+ON [dbo].[AspNetUsers] ([NormalizedUserName])
+WHERE [NormalizedUserName] IS NOT NULL;
 GO
 
+CREATE NONCLUSTERED INDEX [EmailIndex]
+ON [dbo].[AspNetUsers] ([NormalizedEmail]);
+GO
 
-/*
-===========================================================
-20. FINALIZAÇÃO
-===========================================================
-*/
+CREATE UNIQUE NONCLUSTERED INDEX [RoleNameIndex]
+ON [dbo].[AspNetRoles] ([NormalizedName])
+WHERE [NormalizedName] IS NOT NULL;
+GO
+
+CREATE NONCLUSTERED INDEX [IX_AspNetUserRoles_RoleId]
+ON [dbo].[AspNetUserRoles] ([RoleId], [UserId]);
+GO
+
+CREATE NONCLUSTERED INDEX [IX_AspNetUserClaims_UserId]
+ON [dbo].[AspNetUserClaims] ([UserId]);
+GO
+
+CREATE NONCLUSTERED INDEX [IX_AspNetRoleClaims_RoleId]
+ON [dbo].[AspNetRoleClaims] ([RoleId]);
+GO
+
+CREATE NONCLUSTERED INDEX [IX_AspNetUserLogins_UserId]
+ON [dbo].[AspNetUserLogins] ([UserId]);
+GO
+
+/* TRIP: busca por rota e data; índice reverso atende buscas por destino */
+CREATE NONCLUSTERED INDEX [IX_Trip_Route_Departure]
+ON [dbo].[Trip] ([OriginAirportId], [DestinyAirportId], [DepartureTime])
+INCLUDE ([ArrivalTime], [TotalPrice]);
+GO
+
+CREATE NONCLUSTERED INDEX [IX_Trip_Destiny_Departure]
+ON [dbo].[Trip] ([DestinyAirportId], [DepartureTime])
+INCLUDE ([OriginAirportId], [ArrivalTime], [TotalPrice]);
+GO
+
+/* FLIGHT: pesquisa por rota/data e acesso por FKs */
+CREATE NONCLUSTERED INDEX [IX_Flight_Route_Departure]
+ON [dbo].[Flight] ([OriginAirportId], [DestinyAirportId], [DepartureTime])
+INCLUDE ([ArrivalTime], [BasePrice], [AircraftId], [TripId]);
+GO
+
+CREATE NONCLUSTERED INDEX [IX_Flight_Destiny_Departure]
+ON [dbo].[Flight] ([DestinyAirportId], [DepartureTime])
+INCLUDE ([OriginAirportId], [ArrivalTime], [BasePrice], [AircraftId], [TripId]);
+GO
+
+CREATE NONCLUSTERED INDEX [IX_Flight_TripId]
+ON [dbo].[Flight] ([TripId]);
+GO
+
+CREATE NONCLUSTERED INDEX [IX_Flight_AircraftId]
+ON [dbo].[Flight] ([AircraftId]);
+GO
+
+/* SEAT: assentos pertencentes a uma aeronave */
+CREATE NONCLUSTERED INDEX [IX_Seat_Aircraft_SeatNumber]
+ON [dbo].[Seat] ([AircraftId], [SeatNumber])
+INCLUDE ([Class], [Location], [Side]);
+GO
+
+/* FLIGHT SEAT: disponibilidade por voo/status; unicidade preservada */
+CREATE NONCLUSTERED INDEX [IX_FlightSeat_Flight_Status]
+ON [dbo].[FlightSeat] ([FlightId], [Status])
+INCLUDE ([SeatNumber], [Class], [Location], [Side], [AircraftId]);
+GO
+
+CREATE NONCLUSTERED INDEX [IX_FlightSeat_AircraftId]
+ON [dbo].[FlightSeat] ([AircraftId]);
+GO
+
+CREATE UNIQUE NONCLUSTERED INDEX [UX_FlightSeat_FlightId_SeatNumber]
+ON [dbo].[FlightSeat] ([FlightId], [SeatNumber])
+WHERE [SeatNumber] IS NOT NULL;
+GO
+
+/* SCHEDULE: etapas/horários por voo e por aeroporto */
+CREATE NONCLUSTERED INDEX [IX_Schedule_Flight_Departure]
+ON [dbo].[Schedule] ([FlightId], [DepartureTime])
+INCLUDE ([AirportId], [ArrivalTime]);
+GO
+
+CREATE NONCLUSTERED INDEX [IX_Schedule_Airport_Departure]
+ON [dbo].[Schedule] ([AirportId], [DepartureTime])
+INCLUDE ([FlightId], [ArrivalTime]);
+GO
+
+/* PURCHASE: histórico por usuário, operações por viagem e integração Asaas */
+CREATE NONCLUSTERED INDEX [IX_Purchase_User_Date]
+ON [dbo].[Purchase] ([ApplicationUserId], [PurchaseDate] DESC)
+INCLUDE ([TripId], [Status], [PurchasePrice], [AsaasPaymentId]);
+GO
+
+CREATE NONCLUSTERED INDEX [IX_Purchase_TripId]
+ON [dbo].[Purchase] ([TripId]);
+GO
+
+CREATE NONCLUSTERED INDEX [IX_Purchase_AsaasPaymentId]
+ON [dbo].[Purchase] ([AsaasPaymentId])
+WHERE [AsaasPaymentId] IS NOT NULL;
+GO
+
+CREATE NONCLUSTERED INDEX [IX_Reservation_User_Date]
+ON [dbo].[Reservation] ([ApplicationUserId], [ReservationDate] DESC)
+INCLUDE ([FlightSeatId], [PurchaseId], [Status], [Price]);
+GO
+
+CREATE NONCLUSTERED INDEX [IX_Reservation_FlightSeatId]
+ON [dbo].[Reservation] ([FlightSeatId]);
+GO
+
+CREATE UNIQUE NONCLUSTERED INDEX [UX_Reservation_Purchase_FlightSeat]
+ON [dbo].[Reservation] ([PurchaseId], [FlightSeatId]);
+GO
+
+/* USER REQUEST: solicitações por usuário/vencimento e callback de assinatura */
+CREATE NONCLUSTERED INDEX [IX_UserRequest_User_DueDate]
+ON [dbo].[UserRequest] ([ApplicationUserId], [DueDate])
+INCLUDE ([Price], [AsaasSubscriptionId]);
+GO
+
+CREATE NONCLUSTERED INDEX [IX_UserRequest_AsaasSubscriptionId]
+ON [dbo].[UserRequest] ([AsaasSubscriptionId])
+WHERE [AsaasSubscriptionId] IS NOT NULL;
+GO
 
 PRINT 'Banco TransportesDosGuriDB criado com sucesso.';
 PRINT 'Estrutura de compras, reservas, voos e assentos atualizada.';
