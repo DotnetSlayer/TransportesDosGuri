@@ -400,7 +400,7 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-app.Use(async (context, next) =>
+/*app.Use(async (context, next) =>
 {
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
 
@@ -411,7 +411,7 @@ app.Use(async (context, next) =>
     context.Response.Headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none';";
 
     await next();
-});
+});*/
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 // DEVELOPMENT

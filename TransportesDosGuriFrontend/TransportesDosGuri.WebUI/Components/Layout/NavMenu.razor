@@ -88,9 +88,14 @@
                 <NavLink href="profile" class="nav-item" @onclick="CloseSidebar">
                     <span class="nav-dot"></span><span class="nav-text">Meu Perfil</span>
                 </NavLink>
-                <button type="button" @onclick="Logout" class="nav-item nav-item-button">
-                    <span class="nav-dot"></span><span class="nav-text">Sair</span>
-                </button>
+                <form method="post" action="/api/auth/logout" class="logout-form">
+                    <AntiforgeryToken />
+
+                    <button type="submit" class="nav-item nav-item-button">
+                        <span class="nav-dot"></span>
+                        <span class="nav-text">Sair</span>
+                    </button>
+                </form>
             }
         </div>
 
@@ -536,12 +541,5 @@
             return parts[0].Substring(0, 1).ToUpperInvariant();
 
         return (parts[0][0].ToString() + parts[^1][0].ToString()).ToUpperInvariant();
-    }
-
-    private async Task Logout()
-    {
-        await AuthService.LogoutAsync();
-
-        NavigationManager.NavigateTo("api/auth/logout", forceLoad: true);
     }
 }

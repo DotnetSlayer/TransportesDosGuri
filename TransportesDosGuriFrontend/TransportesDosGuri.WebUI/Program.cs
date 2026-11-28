@@ -58,7 +58,7 @@ builder.Services.AddTransient<JwtAuthorizationHandler>();
 builder.Services.AddMemoryCache();
 
 
-var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? "url_webapi_producao";
+var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? "https://localhost:7030";
 
 builder.Services.AddHttpClient<IAuthService, AuthService>(c =>
 {

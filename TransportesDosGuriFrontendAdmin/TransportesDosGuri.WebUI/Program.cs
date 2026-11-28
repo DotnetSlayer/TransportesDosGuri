@@ -58,7 +58,7 @@ builder.Services.AddScoped<ITokenStorageService, TokenStorageService>();
 builder.Services.AddTransient<JwtAuthorizationHandler>();
 builder.Services.AddMemoryCache();
 
-var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? "url_webapi_producao";
+var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? "https://localhost:7030";
 
 builder.Services.AddHttpClient<IAuthService, AuthService>(c =>
 {
@@ -69,7 +69,6 @@ builder.Services.AddHttpClient<IAuthService, AuthService>(c =>
 builder.Services.AddHttpClient<IAircraftService, AircraftService>(c => c.BaseAddress = new Uri(apiBaseUrl)).AddHttpMessageHandler<JwtAuthorizationHandler>();
 builder.Services.AddHttpClient<IAirportService, AirportService>(c => c.BaseAddress = new Uri(apiBaseUrl)).AddHttpMessageHandler<JwtAuthorizationHandler>();
 builder.Services.AddHttpClient<IAsaasIntegrationService, AsaasIntegrationService>(c => c.BaseAddress = new Uri(apiBaseUrl)).AddHttpMessageHandler<JwtAuthorizationHandler>();
-builder.Services.AddHttpClient<IAuthService, AuthService>(c => c.BaseAddress = new Uri(apiBaseUrl)).AddHttpMessageHandler<JwtAuthorizationHandler>();
 builder.Services.AddHttpClient<IFlightSeatService, FlightSeatService>(c => c.BaseAddress = new Uri(apiBaseUrl)).AddHttpMessageHandler<JwtAuthorizationHandler>();
 builder.Services.AddHttpClient<IFlightService, FlightService>(c => c.BaseAddress = new Uri(apiBaseUrl)).AddHttpMessageHandler<JwtAuthorizationHandler>();
 builder.Services.AddHttpClient<IPurchaseService, PurchaseService>(c => c.BaseAddress = new Uri(apiBaseUrl)).AddHttpMessageHandler<JwtAuthorizationHandler>();

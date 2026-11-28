@@ -25,12 +25,14 @@ namespace TransportesDosGuri.Infrastructure.Services
             HttpClient httpClient,
             ITokenStorageService tokenStorage,
             AuthenticationStateProvider authStateProvider,
-            IHttpContextAccessor httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor,
+            ILogger<AuthService> logger)
         {
             _httpClient = httpClient;
             _tokenStorage = tokenStorage;
             _authStateProvider = authStateProvider;
             _httpContextAccessor = httpContextAccessor;
+            _logger = logger;
         }
 
         public async Task<bool> RegisterAsync(RegisterDTO registerDto)

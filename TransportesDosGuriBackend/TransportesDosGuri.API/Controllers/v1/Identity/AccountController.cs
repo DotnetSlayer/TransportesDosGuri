@@ -19,10 +19,6 @@ namespace TransportesDosGuri.API.Controllers.v1.Identity
             _identityService = identityService;
         }
 
-        // =====================================================================
-        // AUTENTICAÇÃO (anônimo)
-        // =====================================================================
-
         /// <summary>
         /// Endpoint para REGISTRAR USUÁRIO na tabela AspNetUsers
         /// </summary>
@@ -69,10 +65,6 @@ namespace TransportesDosGuri.API.Controllers.v1.Identity
                 Token = jwt
             });
         }
-
-        // =====================================================================
-        // ROTAS LITERAIS (declarar ANTES das rotas com {id})
-        // =====================================================================
 
         /// <summary>
         /// Endpoint para RETORNAR OS DADOS DO USUÁRIO LOGADO
@@ -150,10 +142,6 @@ namespace TransportesDosGuri.API.Controllers.v1.Identity
             return Ok(users);
         }
 
-        // =====================================================================
-        // ROTAS COM {id} (somente Admin)
-        // =====================================================================
-
         /// <summary>
         /// Endpoint para RETORNAR UM USUÁRIO POR ID (Admin)
         /// </summary>
@@ -213,14 +201,11 @@ namespace TransportesDosGuri.API.Controllers.v1.Identity
             }
         }
 
-        // =====================================================================
-        // JWT / LOGOUT
-        // =====================================================================
-
         /// <summary>
         /// Endpoint para GERAR UM NOVO TOKEN
         /// </summary>
         [HttpPost("generate-new-jwt-token")]
+        [AllowAnonymous]
         public async Task<IActionResult> GenerateNewAccessToken([FromBody] TokenModelDTO tokenModel)
         {
             if (!TryGetCurrentUserId(out var userId))

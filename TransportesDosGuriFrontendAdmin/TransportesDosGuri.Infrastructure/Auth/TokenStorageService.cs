@@ -46,7 +46,7 @@ namespace TransportesDosGuri.Infrastructure.Auth
             if (context == null)
                 return (null, null);
 
-            bool cookieExists = context.Request.Cookies.ContainsKey("Orchestrion.Auth");
+            bool cookieExists = context.Request.Cookies.ContainsKey("TransportesDosGuri.Auth");
 
             if (!cookieExists || context.User?.Identity?.IsAuthenticated != true)
             {
